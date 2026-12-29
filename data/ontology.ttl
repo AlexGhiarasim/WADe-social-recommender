@@ -4,6 +4,7 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wd: <http://www.wikidata.org/entity/> .
 
 <https://example.org/sor/ontology> a owl:Ontology ;
     rdfs:label "Social Recommender ontology"@en .
@@ -38,3 +39,17 @@ skill:machine-learning a skos:Concept ; skos:prefLabel "Machine learning"@en .
 skill:devops a skos:Concept ; skos:prefLabel "DevOps"@en .
 skill:docker a skos:Concept ; skos:prefLabel "Docker"@en ; skos:broader skill:devops .
 skill:kubernetes a skos:Concept ; skos:prefLabel "Kubernetes"@en ; skos:broader skill:devops .
+
+skill:javascript skos:exactMatch wd:Q2005 .
+skill:react skos:exactMatch wd:Q19399674 .
+skill:arduino skos:exactMatch wd:Q175957 .
+skill:python skos:exactMatch wd:Q28865 .
+skill:java skos:exactMatch wd:Q251 .
+skill:typescript skos:exactMatch wd:Q978185 .
+skill:databases skos:exactMatch wd:Q8513 .
+skill:postgresql skos:exactMatch wd:Q192490 .
+skill:semantic-web skos:exactMatch wd:Q54837 .
+skill:sparql skos:exactMatch wd:Q54871 .
+skill:machine-learning skos:exactMatch wd:Q2539 .
+skill:docker skos:exactMatch wd:Q15206305 .
+skill:kubernetes skos:exactMatch wd:Q22661306 .

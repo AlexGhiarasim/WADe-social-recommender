@@ -29,3 +29,12 @@ skill:python a skos:Concept ; skos:prefLabel "Python"@en ; skos:broader skill:pr
 skill:java a skos:Concept ; skos:prefLabel "Java"@en ; skos:broader skill:programming .
 skill:typescript a skos:Concept ; skos:prefLabel "TypeScript"@en ; skos:broader skill:javascript .
 skill:javascript skos:broader skill:programming .
+
+skill:databases a skos:Concept ; skos:prefLabel "Databases"@en .
+skill:postgresql a skos:Concept ; skos:prefLabel "PostgreSQL"@en ; skos:broader skill:databases .
+skill:semantic-web a skos:Concept ; skos:prefLabel "Semantic Web"@en ; skos:broader skill:web-technologies .
+skill:sparql a skos:Concept ; skos:prefLabel "SPARQL"@en ; skos:broader skill:semantic-web .
+skill:machine-learning a skos:Concept ; skos:prefLabel "Machine learning"@en .
+skill:devops a skos:Concept ; skos:prefLabel "DevOps"@en .
+skill:docker a skos:Concept ; skos:prefLabel "Docker"@en ; skos:broader skill:devops .
+skill:kubernetes a skos:Concept ; skos:prefLabel "Kubernetes"@en ; skos:broader skill:devops .

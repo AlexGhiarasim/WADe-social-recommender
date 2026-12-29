@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, Path, Query, Response
 from app.github import fetch_profile
 from app.profile import profile_to_rdf
 from app.recommender import load_graph, recommend
-from app.skills import list_skills
+from app.skills import describe_skill, list_skills
 
 app = FastAPI(title="SoR - Social Recommender", version="0.1.0")
 graph = load_graph()
@@ -26,6 +26,28 @@ def get_recommendations(
 def get_skills() -> list[dict]:
     """List the skills that can be used in recommendations."""
     return list_skills(graph)
+
+
+@app.get(
+    "/skills/{skill_id}",
+    response_class=Response,
+    responses={
+        200: {"content": {"text/turtle": {}}},
+        404: {"description": "Skill not found"},
+        502: {"description": "Wikidata is unavailable or refused the request"},
+    },
+)
+def get_skill(
+    skill_id: Annotated[str, Path(pattern=r"^[a-z0-9-]{1,50}$")],
+) -> Response:
+    """Describe a skill in RDF, with details from Wikidata."""
+    try:
+        skill = describe_skill(skill_id, graph)
+    except httpx.HTTPError as error:
+        raise HTTPException(502, "Wikidata is unavailable") from error
+    if skill is None:
+        raise HTTPException(404, "Skill not found")
+    return Response(skill.serialize(format="turtle"), media_type="text/turtle")
 
 
 @app.get(

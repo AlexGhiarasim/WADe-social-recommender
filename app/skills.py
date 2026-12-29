@@ -1,4 +1,8 @@
-from rdflib import Graph
+from rdflib import SKOS, Graph, Namespace
+
+from app.wikidata import fetch_details
+
+SKILL = Namespace("https://example.org/sor/skill/")
 
 SKILLS_QUERY = """
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
@@ -28,3 +32,17 @@ def list_skills(graph: Graph) -> list[dict]:
     for skill in skills.values():
         skill["broader"] = sorted(skill["broader"])
     return sorted(skills.values(), key=lambda skill: skill["label"].casefold())
+
+
+def describe_skill(skill_id: str, knowledge: Graph) -> Graph | None:
+    skill = SKILL[skill_id]
+    graph = Graph()
+    graph.bind("schema", "https://schema.org/")
+    graph.bind("wd", "http://www.wikidata.org/entity/")
+    for triple in knowledge.triples((skill, None, None)):
+        graph.add(triple)
+    if not graph:
+        return None
+    if item := graph.value(skill, SKOS.exactMatch):
+        graph += fetch_details(skill, item)
+    return graph

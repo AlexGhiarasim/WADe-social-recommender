@@ -21,3 +21,32 @@ person:chloe a foaf:Person ; foaf:name "Chloe" ;
     schema:addressCountry "France" ;
     sor:hasSkill skill:react, skill:open-hardware ;
     foaf:interest "horror movies" .
+
+person:dan a foaf:Person ; foaf:name "Dan" ;
+    schema:addressCountry "Romania" ;
+    sor:hasSkill skill:python, skill:machine-learning ;
+    foaf:interest "chess", "classical music" ;
+    sor:dislikes "sport" .
+
+person:elena a foaf:Person ; foaf:name "Elena" ;
+    schema:addressCountry "Romania" ;
+    sor:hasSkill skill:docker, skill:kubernetes ;
+    foaf:interest "hiking" ;
+    sor:dislikes "politics" .
+
+person:farah a foaf:Person ; foaf:name "Farah" ;
+    schema:addressCountry "Pakistan" ;
+    sor:hasSkill skill:python, skill:postgresql ;
+    foaf:interest "photography" ;
+    sor:dislikes "phone calls" .
+
+person:greta a foaf:Person ; foaf:name "Greta" ;
+    schema:addressCountry "Germany" ;
+    sor:hasSkill skill:java, skill:docker ;
+    foaf:interest "horror movies", "chess" .
+
+person:hamza a foaf:Person ; foaf:name "Hamza" ;
+    schema:addressCountry "Pakistan" ;
+    sor:hasSkill skill:java, skill:machine-learning ;
+    foaf:interest "hiking" ;
+    sor:dislikes "sport" .

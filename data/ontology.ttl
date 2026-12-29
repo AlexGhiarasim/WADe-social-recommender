@@ -23,3 +23,9 @@ skill:javascript a skos:Concept ; skos:prefLabel "JavaScript"@en ; skos:broader 
 skill:react a skos:Concept ; skos:prefLabel "React"@en ; skos:broader skill:javascript .
 skill:open-hardware a skos:Concept ; skos:prefLabel "Open hardware"@en .
 skill:arduino a skos:Concept ; skos:prefLabel "Arduino"@en ; skos:broader skill:open-hardware .
+
+skill:programming a skos:Concept ; skos:prefLabel "Programming"@en .
+skill:python a skos:Concept ; skos:prefLabel "Python"@en ; skos:broader skill:programming .
+skill:java a skos:Concept ; skos:prefLabel "Java"@en ; skos:broader skill:programming .
+skill:typescript a skos:Concept ; skos:prefLabel "TypeScript"@en ; skos:broader skill:javascript .
+skill:javascript skos:broader skill:programming .

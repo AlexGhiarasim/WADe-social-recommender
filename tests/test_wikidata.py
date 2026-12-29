@@ -24,3 +24,16 @@ def test_fetch_details_reports_errors():
     transport = httpx.MockTransport(lambda request: httpx.Response(429))
     with pytest.raises(httpx.HTTPStatusError):
         fetch_details(SKILL, ITEM, httpx.Client(transport=transport))
+
+
+def test_fetch_details_requests_each_skill_once():
+    requests = []
+
+    def handler(request):
+        requests.append(request)
+        return httpx.Response(200, text="")
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    fetch_details(SKILL, ITEM, client)
+    fetch_details(SKILL, ITEM, client)
+    assert len(requests) == 1

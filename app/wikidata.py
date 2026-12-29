@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 import httpx
 from rdflib import Graph, URIRef
 
@@ -37,6 +39,7 @@ CONSTRUCT {
 """
 
 
+@lru_cache(maxsize=256)
 def fetch_details(
     skill: URIRef, item: URIRef, client: httpx.Client | None = None
 ) -> Graph:

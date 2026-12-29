@@ -9,11 +9,12 @@ Development (WADe) course at the Faculty of Computer Science, Iași.
 - A small ontology and fictional sample data in `data/`
 - A FastAPI service that queries the graph with SPARQL and ranks people
 - Apache Jena Fuseki with a read-only SPARQL endpoint
+- GitHub import that turns a public profile into RDF
 - Skill hierarchy: someone who knows React also matches "Web technologies"
 
 ## Planned
 
-- Profile import from GitHub, enrichment from Wikidata
+- Enrichment from Wikidata
 - Recommendations that improve from user feedback
 - Web interface with RDFa, schema.org and QR codes
 - SHACL validation and cloud deployment
@@ -29,6 +30,8 @@ python -m venv .venv
 API documentation: <http://localhost:8000/docs>
 
 Example: <http://localhost:8000/recommendations?skill=Web%20technologies&country=Romania>
+
+GitHub profile as RDF: <http://localhost:8000/profiles/github/reactjs>
 
 ## Run with Fuseki
 

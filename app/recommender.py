@@ -1,8 +1,10 @@
 """Content-based recommendations over the RDF knowledge graph."""
 
+import os
 from pathlib import Path
 
 from rdflib import Graph
+from rdflib.plugins.stores.sparqlstore import SPARQLStore
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -25,6 +27,8 @@ HOBBY_WEIGHT = 0.25
 
 
 def load_graph() -> Graph:
+    if url := os.getenv("SPARQL_URL"):
+        return Graph(store=SPARQLStore(url))
     graph = Graph()
     for path in sorted(DATA_DIR.glob("*.ttl")):
         graph.parse(path)

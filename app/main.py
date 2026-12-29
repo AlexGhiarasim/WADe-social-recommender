@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException, Path, Query, Response
 from app.github import fetch_profile
 from app.profile import profile_to_rdf
 from app.recommender import load_graph, recommend
+from app.skills import list_skills
 
 app = FastAPI(title="SoR - Social Recommender", version="0.1.0")
 graph = load_graph()
@@ -19,6 +20,12 @@ def get_recommendations(
 ) -> list[dict]:
     """Recommend IT team members. Each parameter can be repeated."""
     return recommend(graph, skill, country, hobby)
+
+
+@app.get("/skills")
+def get_skills() -> list[dict]:
+    """List the skills that can be used in recommendations."""
+    return list_skills(graph)
 
 
 @app.get(

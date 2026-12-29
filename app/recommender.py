@@ -1,0 +1,85 @@
+"""Content-based recommendations over the RDF knowledge graph."""
+
+from pathlib import Path
+
+from rdflib import Graph
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+# Skills include every broader skill, e.g. React implies Web technologies.
+PEOPLE_QUERY = """
+PREFIX sor: <https://example.org/sor/ontology#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX schema: <https://schema.org/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?person ?name ?country ?skill ?hobby WHERE {
+  ?person a foaf:Person ; foaf:name ?name ; schema:addressCountry ?country .
+  OPTIONAL { ?person sor:hasSkill/skos:broader*/skos:prefLabel ?skill }
+  OPTIONAL { ?person foaf:interest ?hobby }
+}
+"""
+
+SKILL_WEIGHT = 1.0
+HOBBY_WEIGHT = 0.25
+
+
+def load_graph() -> Graph:
+    graph = Graph()
+    for path in sorted(DATA_DIR.glob("*.ttl")):
+        graph.parse(path)
+    return graph
+
+
+def load_people(graph: Graph) -> list[dict]:
+    people: dict[str, dict] = {}
+    for row in graph.query(PEOPLE_QUERY):
+        person = people.setdefault(
+            str(row.person),
+            {
+                "id": str(row.person),
+                "name": str(row.name),
+                "country": str(row.country),
+                "skills": set(),
+                "hobbies": set(),
+            },
+        )
+        if row.skill:
+            person["skills"].add(str(row.skill))
+        if row.hobby:
+            person["hobbies"].add(str(row.hobby))
+    return list(people.values())
+
+
+def _matches(wanted: list[str], available: set[str]) -> list[str]:
+    requested = {value.casefold() for value in wanted}
+    return sorted(value for value in available if value.casefold() in requested)
+
+
+def recommend(
+    graph: Graph, skills: list[str], countries: list[str], hobbies: list[str]
+) -> list[dict]:
+    """Rank people by matched skills and hobbies; countries are a hard filter."""
+    allowed = {country.casefold() for country in countries}
+    results = []
+    for person in load_people(graph):
+        if allowed and person["country"].casefold() not in allowed:
+            continue
+        matched_skills = _matches(skills, person["skills"])
+        matched_hobbies = _matches(hobbies, person["hobbies"])
+        score = (
+            SKILL_WEIGHT * len(matched_skills) + HOBBY_WEIGHT * len(matched_hobbies)
+        )
+        if (skills or hobbies) and score == 0:
+            continue
+        results.append(
+            {
+                "id": person["id"],
+                "name": person["name"],
+                "country": person["country"],
+                "score": score,
+                "matched_skills": matched_skills,
+                "matched_hobbies": matched_hobbies,
+            }
+        )
+    return sorted(results, key=lambda item: (-item["score"], item["name"]))

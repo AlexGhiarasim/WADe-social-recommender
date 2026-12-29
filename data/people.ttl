@@ -1,0 +1,23 @@
+# Fictional sample people.
+@prefix sor: <https://example.org/sor/ontology#> .
+@prefix skill: <https://example.org/sor/skill/> .
+@prefix person: <https://example.org/sor/person/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix schema: <https://schema.org/> .
+
+person:ana a foaf:Person ; foaf:name "Ana" ;
+    schema:addressCountry "Romania" ;
+    sor:hasSkill skill:react, skill:arduino ;
+    foaf:interest "horror movies", "classical music" ;
+    sor:dislikes "phone calls" .
+
+person:bilal a foaf:Person ; foaf:name "Bilal" ;
+    schema:addressCountry "Pakistan" ;
+    sor:hasSkill skill:javascript ;
+    foaf:interest "classical music" ;
+    sor:dislikes "politics" .
+
+person:chloe a foaf:Person ; foaf:name "Chloe" ;
+    schema:addressCountry "France" ;
+    sor:hasSkill skill:react, skill:open-hardware ;
+    foaf:interest "horror movies" .

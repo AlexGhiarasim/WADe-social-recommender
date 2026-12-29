@@ -1,0 +1,27 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def names(**params):
+    response = client.get("/recommendations", params=params)
+    assert response.status_code == 200
+    return [person["name"] for person in response.json()]
+
+
+def test_ranks_by_skills_within_countries():
+    assert names(
+        skill=["Web technologies", "Open hardware"],
+        country=["Romania", "Pakistan"],
+    ) == ["Ana", "Bilal"]
+
+
+def test_hobby_breaks_skill_tie():
+    skills = ["Web technologies", "Open hardware"]
+    assert names(skill=skills, hobby=["classical music"]) == ["Ana", "Chloe", "Bilal"]
+
+
+def test_unknown_skill_returns_nothing():
+    assert names(skill=["Cooking"]) == []

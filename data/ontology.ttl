@@ -1,0 +1,25 @@
+@prefix sor: <https://example.org/sor/ontology#> .
+@prefix skill: <https://example.org/sor/skill/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://example.org/sor/ontology> a owl:Ontology ;
+    rdfs:label "Social Recommender ontology"@en .
+
+sor:hasSkill a owl:ObjectProperty ;
+    rdfs:domain foaf:Person ;
+    rdfs:range skos:Concept ;
+    rdfs:label "has skill"@en .
+
+sor:dislikes a owl:DatatypeProperty ;
+    rdfs:domain foaf:Person ;
+    rdfs:label "dislikes"@en .
+
+# skos:broader lets a specific skill satisfy a request for a general one.
+skill:web-technologies a skos:Concept ; skos:prefLabel "Web technologies"@en .
+skill:javascript a skos:Concept ; skos:prefLabel "JavaScript"@en ; skos:broader skill:web-technologies .
+skill:react a skos:Concept ; skos:prefLabel "React"@en ; skos:broader skill:javascript .
+skill:open-hardware a skos:Concept ; skos:prefLabel "Open hardware"@en .
+skill:arduino a skos:Concept ; skos:prefLabel "Arduino"@en ; skos:broader skill:open-hardware .

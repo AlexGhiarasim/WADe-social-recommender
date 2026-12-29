@@ -8,11 +8,11 @@ Development (WADe) course at the Faculty of Computer Science, Iași.
 
 - A small ontology and fictional sample data in `data/`
 - A FastAPI service that queries the graph with SPARQL and ranks people
+- Apache Jena Fuseki with a read-only SPARQL endpoint
 - Skill hierarchy: someone who knows React also matches "Web technologies"
 
 ## Planned
 
-- Apache Jena Fuseki as RDF store and public SPARQL endpoint
 - Profile import from GitHub, enrichment from Wikidata
 - Recommendations that improve from user feedback
 - Web interface with RDFa, schema.org and QR codes
@@ -29,6 +29,21 @@ python -m venv .venv
 API documentation: <http://localhost:8000/docs>
 
 Example: <http://localhost:8000/recommendations?skill=Web%20technologies&country=Romania>
+
+## Run with Fuseki
+
+Requires Docker.
+
+```powershell
+docker compose up -d
+$env:SPARQL_URL = "http://127.0.0.1:3030/sor/sparql"
+.venv\Scripts\python -m uvicorn app.main:app --reload
+```
+
+SPARQL endpoint: <http://127.0.0.1:3030/sor/sparql>
+
+Without `SPARQL_URL`, the app reads the files in `data/` directly.
+After changing those files, run `docker compose restart`.
 
 ## Test
 

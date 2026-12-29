@@ -1,0 +1,9 @@
+services:
+  fuseki:
+    image: stain/jena-fuseki:5.1.0
+    command: ["/jena-fuseki/fuseki-server", "--config=/config/config.ttl"]
+    ports:
+      - "127.0.0.1:3030:3030"
+    volumes:
+      - ./fuseki:/config:ro
+      - ./data:/data:ro

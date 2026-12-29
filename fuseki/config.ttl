@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix fuseki: <http://jena.apache.org/fuseki#> .
+@prefix ja: <http://jena.hpl.hp.com/2005/11/Assembler#> .
+
+:service a fuseki:Service ;
+    fuseki:name "sor" ;
+    fuseki:endpoint [ fuseki:operation fuseki:query ; fuseki:name "sparql" ] ;
+    fuseki:dataset :dataset .
+
+:dataset a ja:MemoryDataset ;
+    ja:data <file:///data/ontology.ttl> ;
+    ja:data <file:///data/people.ttl> .

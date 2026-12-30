@@ -16,6 +16,10 @@ function App() {
   const [hobbiesInput, setHobbiesInput] = useState('')
   const [aversionsInput, setAversionsInput] = useState('')
   const [availableSkills, setAvailableSkills] = useState([])
+  const [githubUsername, setGithubUsername] = useState('')
+  const [user, setUser] = useState(null)
+  const [userHobbies, setUserHobbies] = useState('')
+  const [userAversions, setUserAversions] = useState('')
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -52,13 +56,119 @@ function App() {
     }
   }
 
+  async function handleImportGithub(e) {
+    e.preventDefault()
+    if (!githubUsername.trim()) return
+    setLoading(true)
+    setError('')
+
+    try {
+      const res = await fetch(
+        `${API_URL}/users/github/${encodeURIComponent(githubUsername.trim())}`,
+        { method: 'POST' }
+      )
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body.detail || 'Failed to import GitHub profile')
+      }
+      const data = await res.json()
+      setUser(data)
+      setUserHobbies(data.hobbies.join(', '))
+      setUserAversions(data.aversions.join(', '))
+    } catch (err) {
+      setError(err.message || 'Could not import GitHub profile')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleSavePreferences(e) {
+    e.preventDefault()
+    if (!user) return
+    setLoading(true)
+    setError('')
+
+    try {
+      const res = await fetch(`${API_URL}/users/${user.id}/preferences`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hobbies: splitInput(userHobbies),
+          aversions: splitInput(userAversions),
+        }),
+      })
+      if (!res.ok) {
+        throw new Error('Failed to save preferences')
+      }
+      const data = await res.json()
+      setUser(data)
+    } catch (err) {
+      setError(err.message || 'Could not save preferences')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <div className="container">
       <h1>SoR - Social Recommender</h1>
       <p className="subtitle">Find IT team members from the RDF knowledge graph</p>
 
       <section className="panel">
-        <h2>Manual Search</h2>
+        <h2>1. GitHub Profile & Preferences</h2>
+        <form className="inline-form" onSubmit={handleImportGithub}>
+          <input
+            type="text"
+            placeholder="GitHub username (e.g. octocat)"
+            value={githubUsername}
+            onChange={(e) => setGithubUsername(e.target.value)}
+          />
+          <button type="submit" disabled={loading}>
+            Import GitHub
+          </button>
+        </form>
+
+        {user && (
+          <div className="user-box">
+            <p>
+              <strong>User:</strong> {user.name} (<code>{user.id}</code>)
+            </p>
+            <p>
+              <strong>Detected skills:</strong>{' '}
+              {user.skills.length > 0 ? user.skills.join(', ') : 'None'}
+            </p>
+
+            <form className="prefs-form" onSubmit={handleSavePreferences}>
+              <label>
+                Your hobbies (comma-separated)
+                <input
+                  type="text"
+                  placeholder="e.g. chess, hiking"
+                  value={userHobbies}
+                  onChange={(e) => setUserHobbies(e.target.value)}
+                />
+              </label>
+              <label>
+                Your aversions (comma-separated)
+                <input
+                  type="text"
+                  placeholder="e.g. phone calls"
+                  value={userAversions}
+                  onChange={(e) => setUserAversions(e.target.value)}
+                />
+              </label>
+              <div className="actions">
+                <button type="submit" disabled={loading}>
+                  Save Preferences
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+      </section>
+
+      <section className="panel">
+        <h2>2. Manual Search</h2>
         <form className="search-form" onSubmit={handleSearch}>
           <label>
             Skills (comma-separated)

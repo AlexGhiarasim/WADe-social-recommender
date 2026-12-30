@@ -2,6 +2,7 @@ from typing import Annotated
 
 import httpx
 from fastapi import FastAPI, HTTPException, Path, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, StringConstraints
 from rdflib import Graph
 
@@ -18,6 +19,12 @@ from app.users import (
 )
 
 app = FastAPI(title="SoR - Social Recommender", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 graph = load_graph()
 users = open_users()
 

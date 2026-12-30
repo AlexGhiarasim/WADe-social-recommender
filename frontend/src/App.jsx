@@ -21,6 +21,7 @@ function App() {
   const [userHobbies, setUserHobbies] = useState('')
   const [userAversions, setUserAversions] = useState('')
   const [results, setResults] = useState([])
+  const [mode, setMode] = useState('search')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -35,6 +36,7 @@ function App() {
     e.preventDefault()
     setLoading(true)
     setError('')
+    setMode('search')
 
     const params = new URLSearchParams()
     splitInput(skillsInput).forEach((s) => params.append('skill', s))
@@ -109,6 +111,52 @@ function App() {
     }
   }
 
+  async function loadUserRecommendations(userId) {
+    setLoading(true)
+    setError('')
+    setMode('personal')
+
+    try {
+      const res = await fetch(`${API_URL}/users/${userId}/recommendations`)
+      if (!res.ok) {
+        throw new Error('Failed to fetch personal recommendations')
+      }
+      const data = await res.json()
+      setResults(data)
+    } catch (err) {
+      setError(err.message || 'Could not fetch personal recommendations')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function handleFeedback(personUri, liked) {
+    if (!user) return
+    const personId = personUri.split('/').pop()
+    setError('')
+
+    try {
+      const res = await fetch(
+        `${API_URL}/users/${user.id}/feedback/${personId}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ liked }),
+        }
+      )
+      if (!res.ok) {
+        throw new Error('Failed to save feedback')
+      }
+      const updatedUser = await res.json()
+      setUser(updatedUser)
+      if (mode === 'personal') {
+        await loadUserRecommendations(updatedUser.id)
+      }
+    } catch (err) {
+      setError(err.message || 'Could not save feedback')
+    }
+  }
+
   return (
     <div className="container">
       <h1>SoR - Social Recommender</h1>
@@ -160,6 +208,14 @@ function App() {
               <div className="actions">
                 <button type="submit" disabled={loading}>
                   Save Preferences
+                </button>
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  disabled={loading}
+                  onClick={() => loadUserRecommendations(user.id)}
+                >
+                  Get My Recommendations
                 </button>
               </div>
             </form>
@@ -239,54 +295,83 @@ function App() {
       {error && <p className="error">{error}</p>}
 
       <section className="results">
-        <h2>Search Results ({results.length})</h2>
+        <h2>
+          {mode === 'personal' ? 'Personal Recommendations' : 'Search Results'} (
+          {results.length})
+        </h2>
         {results.length === 0 && !loading && (
-          <p className="empty">No results yet. Try searching above.</p>
+          <p className="empty">
+            No results yet. Try importing a profile or searching above.
+          </p>
         )}
         <div className="cards">
-          {results.map((person) => (
-            <article
-              key={person.id}
-              className="card"
-              vocab="https://schema.org/"
-              prefix="foaf: http://xmlns.com/foaf/0.1/"
-              resource={person.id}
-              typeof="Person"
-            >
-              <div className="card-header">
-                <h3 property="name">{person.name}</h3>
-                <span className="score">Score: {person.score}</span>
-              </div>
-              <p>
-                Country: <span property="addressCountry">{person.country}</span>
-              </p>
-              {person.matched_skills.length > 0 && (
+          {results.map((person) => {
+            const isLiked = user?.liked?.includes(person.id)
+            return (
+              <article
+                key={person.id}
+                className="card"
+                vocab="https://schema.org/"
+                prefix="foaf: http://xmlns.com/foaf/0.1/"
+                resource={person.id}
+                typeof="Person"
+              >
+                <div className="card-header">
+                  <h3 property="name">{person.name}</h3>
+                  <span className="score">
+                    Score: {person.score}
+                    {person.learned !== 0 && ` (learned: ${person.learned})`}
+                  </span>
+                </div>
                 <p>
-                  Skills:{' '}
-                  {person.matched_skills.map((s) => (
-                    <span key={s} className="tag" property="knowsAbout">
-                      {s}
-                    </span>
-                  ))}
+                  Country: <span property="addressCountry">{person.country}</span>
                 </p>
-              )}
-              {person.matched_hobbies.length > 0 && (
-                <p>
-                  Hobbies:{' '}
-                  {person.matched_hobbies.map((h) => (
-                    <span key={h} className="tag" property="foaf:interest">
-                      {h}
-                    </span>
-                  ))}
-                </p>
-              )}
-              {person.conflicts.length > 0 && (
-                <p className="conflict">
-                  Conflicts: {person.conflicts.join(', ')}
-                </p>
-              )}
-            </article>
-          ))}
+                {person.matched_skills.length > 0 && (
+                  <p>
+                    Skills:{' '}
+                    {person.matched_skills.map((s) => (
+                      <span key={s} className="tag" property="knowsAbout">
+                        {s}
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {person.matched_hobbies.length > 0 && (
+                  <p>
+                    Hobbies:{' '}
+                    {person.matched_hobbies.map((h) => (
+                      <span key={h} className="tag" property="foaf:interest">
+                        {h}
+                      </span>
+                    ))}
+                  </p>
+                )}
+                {person.conflicts.length > 0 && (
+                  <p className="conflict">
+                    Conflicts: {person.conflicts.join(', ')}
+                  </p>
+                )}
+                {user && (
+                  <div className="feedback-actions">
+                    <button
+                      type="button"
+                      className={isLiked ? 'like-btn active' : 'like-btn'}
+                      onClick={() => handleFeedback(person.id, true)}
+                    >
+                      {isLiked ? 'Liked' : 'Like'}
+                    </button>
+                    <button
+                      type="button"
+                      className="reject-btn"
+                      onClick={() => handleFeedback(person.id, false)}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                )}
+              </article>
+            )
+          })}
         </div>
       </section>
     </div>

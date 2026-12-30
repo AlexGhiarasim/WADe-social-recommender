@@ -175,3 +175,28 @@ button:disabled {
 .conflict {
   color: #b91c1c;
 }
+
+.secondary-btn {
+  background: #0f766e;
+}
+
+.feedback-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.like-btn {
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.like-btn.active {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.reject-btn {
+  background: #fee2e2;
+  color: #991b1b;
+}

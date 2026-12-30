@@ -1,5 +1,6 @@
 fastapi
 uvicorn
 rdflib
+python-dotenv
 pytest
 httpx

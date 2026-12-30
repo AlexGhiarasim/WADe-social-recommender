@@ -37,17 +37,20 @@ GitHub profile as RDF: <http://localhost:8000/profiles/github/reactjs>
 
 ## Run with Fuseki
 
-Requires Docker.
+Requires Docker. Choose your own `FUSEKI_PASSWORD` in `.env` before the first start.
 
 ```powershell
+Copy-Item .env.example .env
 docker compose up -d
-$env:SPARQL_URL = "http://127.0.0.1:3030/sor/sparql"
-.venv\Scripts\python -m uvicorn app.main:app --reload
+.venv\Scripts\python -m uvicorn app.main:app --reload --env-file .env
 ```
 
 SPARQL endpoint: <http://127.0.0.1:3030/sor/sparql>
 
+The `users` dataset stores user profiles and needs the password.
+
 Without `SPARQL_URL`, the app reads the files in `data/` directly.
+Without `USERS_URL`, user data is kept in memory until the app stops.
 After changing those files, run `docker compose restart`.
 
 ## Test

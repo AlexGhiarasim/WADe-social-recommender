@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import './App.css'
 
 const API_URL = 'http://127.0.0.1:8000'
@@ -10,16 +11,33 @@ function splitInput(value) {
     .filter(Boolean)
 }
 
+function parseSkillTurtle(turtleText) {
+  const descMatch = turtleText.match(/schema:description\s+"([^"]+)"/)
+  const urlMatch = turtleText.match(/schema:url\s+<([^>]+)>/)
+  const logoMatch = turtleText.match(/schema:logo\s+<([^>]+)>/)
+  return {
+    description: descMatch ? descMatch[1] : '',
+    url: urlMatch ? urlMatch[1] : '',
+    logo: logoMatch ? logoMatch[1] : '',
+  }
+}
+
 function App() {
   const [skillsInput, setSkillsInput] = useState('')
   const [countryInput, setCountryInput] = useState('')
   const [hobbiesInput, setHobbiesInput] = useState('')
   const [aversionsInput, setAversionsInput] = useState('')
   const [availableSkills, setAvailableSkills] = useState([])
+
   const [githubUsername, setGithubUsername] = useState('')
   const [user, setUser] = useState(null)
   const [userHobbies, setUserHobbies] = useState('')
   const [userAversions, setUserAversions] = useState('')
+
+  const [selectedSkill, setSelectedSkill] = useState(null)
+  const [skillDetails, setSkillDetails] = useState(null)
+  const [skillLoading, setSkillLoading] = useState(false)
+
   const [results, setResults] = useState([])
   const [mode, setMode] = useState('search')
   const [loading, setLoading] = useState(false)
@@ -157,6 +175,29 @@ function App() {
     }
   }
 
+  async function handleSelectSkill(skill) {
+    setSelectedSkill(skill)
+    setSkillDetails(null)
+    setSkillLoading(true)
+
+    try {
+      const res = await fetch(`${API_URL}/skills/${skill.id}`)
+      if (!res.ok) {
+        throw new Error('Could not load skill details')
+      }
+      const text = await res.text()
+      setSkillDetails(parseSkillTurtle(text))
+    } catch {
+      setSkillDetails({ description: 'Could not load Wikidata info.', url: '', logo: '' })
+    } finally {
+      setSkillLoading(false)
+    }
+  }
+
+  const profileRdfUrl = user
+    ? `${API_URL}/profiles/github/${user.id.replace('github-', '')}`
+    : ''
+
   return (
     <div className="container">
       <h1>SoR - Social Recommender</h1>
@@ -178,13 +219,26 @@ function App() {
 
         {user && (
           <div className="user-box">
-            <p>
-              <strong>User:</strong> {user.name} (<code>{user.id}</code>)
-            </p>
-            <p>
-              <strong>Detected skills:</strong>{' '}
-              {user.skills.length > 0 ? user.skills.join(', ') : 'None'}
-            </p>
+            <div className="user-header">
+              <div>
+                <p>
+                  <strong>User:</strong> {user.name} (<code>{user.id}</code>)
+                </p>
+                <p>
+                  <strong>Detected skills:</strong>{' '}
+                  {user.skills.length > 0 ? user.skills.join(', ') : 'None'}
+                </p>
+                <p>
+                  <a href={profileRdfUrl} target="_blank" rel="noreferrer">
+                    View RDF Profile (Turtle)
+                  </a>
+                </p>
+              </div>
+              <div className="qr-box">
+                <QRCodeSVG value={profileRdfUrl} size={96} />
+                <span>Scan RDF Profile</span>
+              </div>
+            </div>
 
             <form className="prefs-form" onSubmit={handleSavePreferences}>
               <label>
@@ -292,6 +346,72 @@ function App() {
         </form>
       </section>
 
+      {availableSkills.length > 0 && (
+        <section className="panel">
+          <h2>3. Skill Info (Wikidata)</h2>
+          <div className="skill-hints">
+            {availableSkills.map((skill) => (
+              <button
+                key={skill.id}
+                type="button"
+                className={
+                  selectedSkill?.id === skill.id ? 'hint-btn active' : 'hint-btn'
+                }
+                onClick={() => handleSelectSkill(skill)}
+              >
+                {skill.label}
+              </button>
+            ))}
+          </div>
+
+          {selectedSkill && (
+            <div className="skill-details">
+              {skillLoading && <p>Loading Wikidata details...</p>}
+              {skillDetails && (
+                <>
+                  <div className="skill-details-header">
+                    {skillDetails.logo && (
+                      <img
+                        src={skillDetails.logo}
+                        alt={selectedSkill.label}
+                        className="skill-logo"
+                      />
+                    )}
+                    <div>
+                      <h3>{selectedSkill.label}</h3>
+                      {skillDetails.description && <p>{skillDetails.description}</p>}
+                    </div>
+                  </div>
+                  <div className="skill-links">
+                    {skillDetails.url && (
+                      <a href={skillDetails.url} target="_blank" rel="noreferrer">
+                        Official Website
+                      </a>
+                    )}
+                    {selectedSkill.wikidata && (
+                      <a
+                        href={selectedSkill.wikidata}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Wikidata Entity
+                      </a>
+                    )}
+                    <a
+                      href={`${API_URL}/skills/${selectedSkill.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      RDF (Turtle)
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
       {error && <p className="error">{error}</p>}
 
       <section className="results">
@@ -304,6 +424,7 @@ function App() {
             No results yet. Try importing a profile or searching above.
           </p>
         )}
+
         <div className="cards">
           {results.map((person) => {
             const isLiked = user?.liked?.includes(person.id)

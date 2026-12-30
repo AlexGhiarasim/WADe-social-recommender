@@ -30,6 +30,12 @@
 
 .inline-form input {
   flex: 1;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 14px;
+  background: #ffffff;
+  color: #1f2937;
 }
 
 .user-box {
@@ -49,12 +55,6 @@
   flex-direction: column;
   gap: 12px;
   margin-top: 10px;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 label {
@@ -91,6 +91,16 @@ button:disabled {
 
 .search-form button[type='submit'] {
   align-self: flex-start;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.secondary-btn {
+  background: #0f766e;
 }
 
 .skill-hints {
@@ -176,10 +186,6 @@ button:disabled {
   color: #b91c1c;
 }
 
-.secondary-btn {
-  background: #0f766e;
-}
-
 .feedback-actions {
   display: flex;
   gap: 8px;
@@ -194,6 +200,64 @@ button:disabled {
 .like-btn.active {
   background: #16a34a;
   color: #ffffff;
+}
+
+.user-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.skill-details {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.skill-details-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.skill-details-header h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.skill-details-header p {
+  margin: 0;
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.skill-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.skill-links {
+  display: flex;
+  gap: 14px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.hint-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
 }
 
 .reject-btn {

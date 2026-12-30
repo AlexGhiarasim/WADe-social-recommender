@@ -15,15 +15,17 @@ PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX schema: <https://schema.org/>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
-SELECT ?person ?name ?country ?skill ?hobby WHERE {
+SELECT ?person ?name ?country ?skill ?hobby ?aversion WHERE {
   ?person a foaf:Person ; foaf:name ?name ; schema:addressCountry ?country .
   OPTIONAL { ?person sor:hasSkill/skos:broader*/skos:prefLabel ?skill }
   OPTIONAL { ?person foaf:interest ?hobby }
+  OPTIONAL { ?person sor:dislikes ?aversion }
 }
 """
 
 SKILL_WEIGHT = 1.0
 HOBBY_WEIGHT = 0.25
+CONFLICT_WEIGHT = -0.5
 
 
 def load_graph() -> Graph:
@@ -46,12 +48,15 @@ def load_people(graph: Graph) -> list[dict]:
                 "country": str(row.country),
                 "skills": set(),
                 "hobbies": set(),
+                "aversions": set(),
             },
         )
         if row.skill:
             person["skills"].add(str(row.skill))
         if row.hobby:
             person["hobbies"].add(str(row.hobby))
+        if row.aversion:
+            person["aversions"].add(str(row.aversion))
     return list(people.values())
 
 
@@ -61,9 +66,13 @@ def _matches(wanted: list[str], available: set[str]) -> list[str]:
 
 
 def recommend(
-    graph: Graph, skills: list[str], countries: list[str], hobbies: list[str]
+    graph: Graph,
+    skills: list[str],
+    countries: list[str],
+    hobbies: list[str],
+    aversions: list[str],
 ) -> list[dict]:
-    """Rank people by matched skills and hobbies; countries are a hard filter."""
+    """Rank people by matches, minus conflicts between hobbies and aversions."""
     allowed = {country.casefold() for country in countries}
     results = []
     for person in load_people(graph):
@@ -71,11 +80,17 @@ def recommend(
             continue
         matched_skills = _matches(skills, person["skills"])
         matched_hobbies = _matches(hobbies, person["hobbies"])
-        score = (
-            SKILL_WEIGHT * len(matched_skills) + HOBBY_WEIGHT * len(matched_hobbies)
-        )
-        if (skills or hobbies) and score == 0:
+        if (skills or hobbies) and not (matched_skills or matched_hobbies):
             continue
+        conflicts = sorted(
+            _matches(aversions, person["hobbies"])
+            + _matches(hobbies, person["aversions"])
+        )
+        score = (
+            SKILL_WEIGHT * len(matched_skills)
+            + HOBBY_WEIGHT * len(matched_hobbies)
+            + CONFLICT_WEIGHT * len(conflicts)
+        )
         results.append(
             {
                 "id": person["id"],
@@ -84,6 +99,7 @@ def recommend(
                 "score": score,
                 "matched_skills": matched_skills,
                 "matched_hobbies": matched_hobbies,
+                "conflicts": conflicts,
             }
         )
     return sorted(results, key=lambda item: (-item["score"], item["name"]))

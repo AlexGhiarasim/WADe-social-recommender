@@ -34,3 +34,9 @@ def test_unknown_skill_returns_nothing():
 
 def test_specific_skill_matches_general_skill():
     assert names(skill=["DevOps"]) == ["Elena", "Greta"]
+
+
+def test_conflicts_lower_the_score():
+    assert names(skill=["Machine learning"]) == ["Dan", "Hamza"]
+    assert names(skill=["Machine learning"], aversion=["chess"]) == ["Hamza", "Dan"]
+    assert names(skill=["DevOps"], hobby=["politics"]) == ["Greta", "Elena"]

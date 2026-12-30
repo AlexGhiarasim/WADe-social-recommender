@@ -55,9 +55,10 @@ def get_recommendations(
     skill: Annotated[list[str], Query()] = [],
     country: Annotated[list[str], Query()] = [],
     hobby: Annotated[list[str], Query()] = [],
+    aversion: Annotated[list[str], Query()] = [],
 ) -> list[dict]:
     """Recommend IT team members. Each parameter can be repeated."""
-    return recommend(graph, skill, country, hobby)
+    return recommend(graph, skill, country, hobby, aversion)
 
 
 @app.get("/skills")
@@ -121,3 +122,19 @@ def set_preferences(user_id: UserId, preferences: Preferences) -> dict:
     find_user(user_id)
     save_preferences(users, user_id, preferences.hobbies, preferences.aversions)
     return find_user(user_id)
+
+
+@app.get(
+    "/users/{user_id}/recommendations",
+    responses={404: {"description": "User not found"}},
+)
+def get_user_recommendations(
+    user_id: UserId,
+    skill: Annotated[list[str], Query()] = [],
+    country: Annotated[list[str], Query()] = [],
+) -> list[dict]:
+    """Recommend people using a saved profile. Skills default to the user's own."""
+    user = find_user(user_id)
+    return recommend(
+        graph, skill or user["skills"], country, user["hobbies"], user["aversions"]
+    )

@@ -51,3 +51,13 @@ def test_unknown_user_is_not_found():
     assert client.get("/users/github-nobody").status_code == 404
     response = client.put("/users/github-nobody/preferences", json={})
     assert response.status_code == 404
+
+
+def test_recommendations_use_saved_profile():
+    client.put(f"{USER}/preferences", json={"aversions": ["chess"]})
+    people = client.get(f"{USER}/recommendations").json()
+    assert [person["name"] for person in people] == ["Farah", "Dan"]
+    assert people[1]["conflicts"] == ["chess"]
+
+    people = client.get(f"{USER}/recommendations", params={"skill": "DevOps"}).json()
+    assert [person["name"] for person in people] == ["Elena", "Greta"]

@@ -1,6 +1,7 @@
 """Content-based recommendations over the RDF knowledge graph."""
 
 import os
+from collections import Counter
 from pathlib import Path
 
 from rdflib import Graph
@@ -26,6 +27,7 @@ SELECT ?person ?name ?country ?skill ?hobby ?aversion WHERE {
 SKILL_WEIGHT = 1.0
 HOBBY_WEIGHT = 0.25
 CONFLICT_WEIGHT = -0.5
+LEARNED_WEIGHT = 1.0
 
 
 def load_graph() -> Graph:
@@ -65,17 +67,41 @@ def _matches(wanted: list[str], available: set[str]) -> list[str]:
     return sorted(value for value in available if value.casefold() in requested)
 
 
+def _learn_tag_weights(
+    people: list[dict], liked: list[str], rejected: list[str]
+) -> dict[str, float]:
+    """Score tags from -1 to 1 by how often they appear in liked people."""
+    likes: Counter[str] = Counter()
+    rejections: Counter[str] = Counter()
+    for person in people:
+        tags = person["skills"] | person["hobbies"]
+        if person["id"] in liked:
+            likes.update(tags)
+        elif person["id"] in rejected:
+            rejections.update(tags)
+    return {
+        tag: (likes[tag] - rejections[tag]) / (likes[tag] + rejections[tag] + 1)
+        for tag in likes | rejections
+    }
+
+
 def recommend(
     graph: Graph,
     skills: list[str],
     countries: list[str],
     hobbies: list[str],
     aversions: list[str],
+    liked: list[str] = [],
+    rejected: list[str] = [],
 ) -> list[dict]:
-    """Rank people by matches, minus conflicts between hobbies and aversions."""
+    """Rank people by matches, minus conflicts, adjusted by feedback."""
     allowed = {country.casefold() for country in countries}
+    people = load_people(graph)
+    weights = _learn_tag_weights(people, liked, rejected)
     results = []
-    for person in load_people(graph):
+    for person in people:
+        if person["id"] in rejected:
+            continue
         if allowed and person["country"].casefold() not in allowed:
             continue
         matched_skills = _matches(skills, person["skills"])
@@ -86,17 +112,21 @@ def recommend(
             _matches(aversions, person["hobbies"])
             + _matches(hobbies, person["aversions"])
         )
+        tags = person["skills"] | person["hobbies"]
+        learned = sum(weights.get(tag, 0) for tag in tags) / max(len(tags), 1)
         score = (
             SKILL_WEIGHT * len(matched_skills)
             + HOBBY_WEIGHT * len(matched_hobbies)
             + CONFLICT_WEIGHT * len(conflicts)
+            + LEARNED_WEIGHT * learned
         )
         results.append(
             {
                 "id": person["id"],
                 "name": person["name"],
                 "country": person["country"],
-                "score": score,
+                "score": round(score, 3),
+                "learned": round(learned, 3),
                 "matched_skills": matched_skills,
                 "matched_hobbies": matched_hobbies,
                 "conflicts": conflicts,

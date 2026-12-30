@@ -6,10 +6,16 @@ from pydantic import BaseModel, Field, StringConstraints
 from rdflib import Graph
 
 from app.github import fetch_profile
-from app.profile import profile_to_rdf
-from app.recommender import load_graph, recommend
+from app.profile import PERSON, profile_to_rdf
+from app.recommender import load_graph, load_people, recommend
 from app.skills import describe_skill, list_skills
-from app.users import get_user, open_users, save_preferences, save_profile
+from app.users import (
+    get_user,
+    open_users,
+    save_feedback,
+    save_preferences,
+    save_profile,
+)
 
 app = FastAPI(title="SoR - Social Recommender", version="0.1.0")
 graph = load_graph()
@@ -29,6 +35,10 @@ GITHUB_ERRORS = {
 class Preferences(BaseModel):
     hobbies: list[Tag] = Field(default=[], max_length=30)
     aversions: list[Tag] = Field(default=[], max_length=30)
+
+
+class Feedback(BaseModel):
+    liked: bool
 
 
 def import_github_profile(username: str) -> Graph:
@@ -136,5 +146,28 @@ def get_user_recommendations(
     """Recommend people using a saved profile. Skills default to the user's own."""
     user = find_user(user_id)
     return recommend(
-        graph, skill or user["skills"], country, user["hobbies"], user["aversions"]
+        graph,
+        skill or user["skills"],
+        country,
+        user["hobbies"],
+        user["aversions"],
+        user["liked"],
+        user["rejected"],
     )
+
+
+@app.put(
+    "/users/{user_id}/feedback/{person_id}",
+    responses={404: {"description": "User or person not found"}},
+)
+def set_feedback(
+    user_id: UserId,
+    person_id: Annotated[str, Path(pattern=r"^[a-z0-9-]{1,50}$")],
+    feedback: Feedback,
+) -> dict:
+    """Like or reject a recommended person."""
+    find_user(user_id)
+    if str(PERSON[person_id]) not in {person["id"] for person in load_people(graph)}:
+        raise HTTPException(404, "Person not found")
+    save_feedback(users, user_id, person_id, feedback.liked)
+    return find_user(user_id)

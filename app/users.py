@@ -52,6 +52,17 @@ def save_preferences(
     _replace(users, person, PREFERENCE_PROPERTIES, preferences)
 
 
+def save_feedback(users: Graph, user_id: str, person_id: str, liked: bool) -> None:
+    user, person = PERSON[user_id].n3(), PERSON[person_id].n3()
+    old, new = SOR.rejectedPerson.n3(), SOR.likedPerson.n3()
+    if not liked:
+        old, new = new, old
+    users.update(
+        f"DELETE DATA {{ {user} {old} {person} }} ;\n"
+        f"INSERT DATA {{ {user} {new} {person} }}"
+    )
+
+
 def get_user(users: Graph, user_id: str, knowledge: Graph) -> dict | None:
     person = PERSON[user_id]
     data = Graph()
@@ -72,4 +83,6 @@ def get_user(users: Graph, user_id: str, knowledge: Graph) -> dict | None:
         ],
         "hobbies": sorted(map(str, data.objects(person, FOAF.interest))),
         "aversions": sorted(map(str, data.objects(person, SOR.dislikes))),
+        "liked": sorted(map(str, data.objects(person, SOR.likedPerson))),
+        "rejected": sorted(map(str, data.objects(person, SOR.rejectedPerson))),
     }

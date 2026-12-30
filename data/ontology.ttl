@@ -18,6 +18,16 @@ sor:dislikes a owl:DatatypeProperty ;
     rdfs:domain foaf:Person ;
     rdfs:label "dislikes"@en .
 
+sor:likedPerson a owl:ObjectProperty ;
+    rdfs:domain foaf:Person ;
+    rdfs:range foaf:Person ;
+    rdfs:label "liked recommendation"@en .
+
+sor:rejectedPerson a owl:ObjectProperty ;
+    rdfs:domain foaf:Person ;
+    rdfs:range foaf:Person ;
+    rdfs:label "rejected recommendation"@en .
+
 # skos:broader lets a specific skill satisfy a request for a general one.
 skill:web-technologies a skos:Concept ; skos:prefLabel "Web technologies"@en .
 skill:javascript a skos:Concept ; skos:prefLabel "JavaScript"@en ; skos:broader skill:web-technologies .

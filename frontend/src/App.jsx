@@ -133,13 +133,51 @@ function App() {
         {results.length === 0 && !loading && (
           <p className="empty">No results yet. Try searching above.</p>
         )}
-        <ul>
+        <div className="cards">
           {results.map((person) => (
-            <li key={person.id}>
-              {person.name} ({person.country}) — Score: {person.score}
-            </li>
+            <article
+              key={person.id}
+              className="card"
+              vocab="https://schema.org/"
+              prefix="foaf: http://xmlns.com/foaf/0.1/"
+              resource={person.id}
+              typeof="Person"
+            >
+              <div className="card-header">
+                <h3 property="name">{person.name}</h3>
+                <span className="score">Score: {person.score}</span>
+              </div>
+              <p>
+                Country: <span property="addressCountry">{person.country}</span>
+              </p>
+              {person.matched_skills.length > 0 && (
+                <p>
+                  Skills:{' '}
+                  {person.matched_skills.map((s) => (
+                    <span key={s} className="tag" property="knowsAbout">
+                      {s}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {person.matched_hobbies.length > 0 && (
+                <p>
+                  Hobbies:{' '}
+                  {person.matched_hobbies.map((h) => (
+                    <span key={h} className="tag" property="foaf:interest">
+                      {h}
+                    </span>
+                  ))}
+                </p>
+              )}
+              {person.conflicts.length > 0 && (
+                <p className="conflict">
+                  Conflicts: {person.conflicts.join(', ')}
+                </p>
+              )}
+            </article>
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   )
